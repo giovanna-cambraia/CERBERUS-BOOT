@@ -1,6 +1,8 @@
 with Interfaces;
 with System;
 
+use type Interfaces.Unsigned_32;
+
 package body BL1.Platform with SPARK_Mode => Off is
 
    Report_Magic : constant U32 := 16#B101_0002#;
@@ -31,7 +33,7 @@ package body BL1.Platform with SPARK_Mode => Off is
       Area : Payload_Area
         with Import, Volatile, Address => System'To_Address (16#4000_0100#);
    begin
-      Buf := (others => 0);
+      Buf := [others => 0];
       for I in 0 .. Count - 1 loop
          Buf (I) := Area (Offset + I);
       end loop;
@@ -47,7 +49,7 @@ package body BL1.Platform with SPARK_Mode => Off is
       Word : U32;
    begin
       Locked := (Regs (0) and 1) = 1;
-      Key_Hash := (others => 0);
+      Key_Hash := [others => 0];
       for I in 0 .. 7 loop
          Word := Regs (1 + I);
          for K in 0 .. 3 loop

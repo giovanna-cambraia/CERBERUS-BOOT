@@ -1,4 +1,7 @@
 with BL1.Types; use BL1.Types;
+with Interfaces;
+
+use type Interfaces.Unsigned_32;
 
 package BL1.Ed25519 with SPARK_Mode is
 

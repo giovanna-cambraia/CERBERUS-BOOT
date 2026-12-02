@@ -1,4 +1,7 @@
 with Interfaces;
+use type Interfaces.Unsigned_8;
+use type Interfaces.Unsigned_32;
+use type Interfaces.Unsigned_64;
 
 package body BL1.SHA256 with SPARK_Mode is
 
@@ -6,7 +9,7 @@ package body BL1.SHA256 with SPARK_Mode is
    type Constant_Table is array (0 .. 63) of U32;
 
    Round_Constants : constant Constant_Table :=
-     (16#428A2F98#, 16#71374491#, 16#B5C0FBCF#, 16#E9B5DBA5#,
+     [16#428A2F98#, 16#71374491#, 16#B5C0FBCF#, 16#E9B5DBA5#,
       16#3956C25B#, 16#59F111F1#, 16#923F82A4#, 16#AB1C5ED5#,
       16#D807AA98#, 16#12835B01#, 16#243185BE#, 16#550C7DC3#,
       16#72BE5D74#, 16#80DEB1FE#, 16#9BDC06A7#, 16#C19BF174#,
@@ -21,7 +24,7 @@ package body BL1.SHA256 with SPARK_Mode is
       16#19A4C116#, 16#1E376C08#, 16#2748774C#, 16#34B0BCB5#,
       16#391C0CB3#, 16#4ED8AA4A#, 16#5B9CCA4F#, 16#682E6FF3#,
       16#748F82EE#, 16#78A5636F#, 16#84C87814#, 16#8CC70208#,
-      16#90BEFFFA#, 16#A4506CEB#, 16#BEF9A3F7#, 16#C67178F2#);
+      16#90BEFFFA#, 16#A4506CEB#, 16#BEF9A3F7#, 16#C67178F2#];
 
    function Ch (X, Y, Z : U32) return U32
    is ((X and Y) xor ((not X) and Z));
@@ -51,12 +54,13 @@ package body BL1.SHA256 with SPARK_Mode is
 
    procedure Init (S : out State) is
    begin
-      S := (H => (16#6A09E667#, 16#BB67AE85#, 16#3C6EF372#, 16#A54FF53A#,
-                  16#510E527F#, 16#9B05688C#, 16#1F83D9AB#, 16#5BE0CD19#));
+      S := (H => [16#6A09E667#, 16#BB67AE85#, 16#3C6EF372#,
+                  16#A54FF53A#, 16#510E527F#, 16#9B05688C#,
+                  16#1F83D9AB#, 16#5BE0CD19#]);
    end Init;
 
    procedure Update_Block (S : in out State; B : Block) is
-      W  : Schedule := (others => 0);
+      W  : Schedule := [others => 0];
       Va, Vb, Vc, Vd, Ve, Vf, Vg, Vh : U32;
       T1, T2 : U32;
    begin
@@ -113,7 +117,7 @@ package body BL1.SHA256 with SPARK_Mode is
       Total_Length : U64;
       Result       : out Digest)
    is
-      Blk  : Block := (others => 0);
+      Blk  : Block := [others => 0];
       Bits : constant U64 := Total_Length * 8;
    begin
       for K in 0 .. Tail_Length - 1 loop
@@ -124,7 +128,7 @@ package body BL1.SHA256 with SPARK_Mode is
       --  No room left for the 8-byte length: it goes in a second block.
       if Tail_Length >= 56 then
          Update_Block (S, Blk);
-         Blk := (others => 0);
+         Blk := [others => 0];
       end if;
 
       for K in 0 .. 7 loop
@@ -132,7 +136,7 @@ package body BL1.SHA256 with SPARK_Mode is
       end loop;
       Update_Block (S, Blk);
 
-      Result := (others => 0);
+      Result := [others => 0];
       for I in 0 .. 7 loop
          for K in 0 .. 3 loop
             Result (4 * I + K) :=
@@ -143,8 +147,8 @@ package body BL1.SHA256 with SPARK_Mode is
 
    procedure Hash (Data : Byte_Array; Result : out Digest) is
       S    : State;
-      Blk  : Block := (others => 0);
-      Tail : Block := (others => 0);
+      Blk  : Block := [others => 0];
+      Tail : Block := [others => 0];
       Full : constant Natural := Data'Length / Block_Size;
       Rest : constant Natural := Data'Length mod Block_Size;
    begin

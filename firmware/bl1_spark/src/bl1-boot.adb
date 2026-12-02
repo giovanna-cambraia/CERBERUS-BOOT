@@ -18,7 +18,7 @@ package body BL1.Boot with SPARK_Mode is
       D   : BL1.SHA256.Digest;
    begin
       BL1.Platform.Read_Payload (0, BL1.Ed25519.Key_Size, Blk);
-      Key := (others => 0);
+      Key := [others => 0];
       for I in Key'Range loop
          Key (I) := Blk (I);
       end loop;
@@ -66,11 +66,11 @@ package body BL1.Boot with SPARK_Mode is
       Otp           : BL1.SHA256.Digest;
       Counter       : BL1.Types.U32 := 0;
       Version       : BL1.Types.U32 := 0;
-      Key           : BL1.Ed25519.Public_Key := (others => 0);
+      Key           : BL1.Ed25519.Public_Key := [others => 0];
       Key_Ok        : Boolean := False;
       Digest_Ok     : Boolean := False;
-      Header_Digest : BL1.SHA256.Digest := (others => 0);
-      Sig           : BL1.Ed25519.Signature := (others => 0);
+      Header_Digest : BL1.SHA256.Digest := [others => 0];
+      Sig           : BL1.Ed25519.Signature := [others => 0];
       Entry_Point   : BL1.Types.U32 := 0;
       Failure       : Failure_Code;
       Decision      : BL1.Policy.Decision;

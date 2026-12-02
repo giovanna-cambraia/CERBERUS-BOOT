@@ -1,5 +1,4 @@
 with BL1.CRC;
-with Interfaces;
 
 package body BL1.Header with SPARK_Mode is
 

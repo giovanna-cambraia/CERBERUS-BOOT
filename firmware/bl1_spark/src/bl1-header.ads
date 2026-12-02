@@ -1,4 +1,10 @@
 with BL1.Types; use BL1.Types;
+with Interfaces;
+
+use type Interfaces.Unsigned_8;
+use type Interfaces.Unsigned_16;
+use type Interfaces.Unsigned_32;
+use type Interfaces.Unsigned_64;
 
 package BL1.Header with SPARK_Mode is
 

@@ -1,6 +1,7 @@
 with Interfaces;
 
 package body BL1.CRC with SPARK_Mode is
+   use type Interfaces.Unsigned_32;
 
    function CRC32 (Buf : Header_Buffer; Len : Natural) return U32 is
       Crc : U32 := 16#FFFF_FFFF#;
