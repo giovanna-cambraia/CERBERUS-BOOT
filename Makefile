@@ -376,3 +376,18 @@ test: test-app test-power-app
 
 # fuzz-app loops over $(APP_DIR)/corpus/*.bin and silently does nothing if there are none
 fuzz-app: corpus-app
+
+# ---- C side: OTA agent power-loss sweep -------------------------------------------
+.PHONY: test-power-agent
+test-power-agent: dirs ## OTA agent: power cuts at every byte of an update, slot content vs status
+	@mkdir -p $(APP_TEST_DIR)
+	@for f in cerberus_nv ota_parser ota_agent; do \
+	  $(HOST_CC) $(APP_WARN) $(APP_SAN) -g -I$(APP_DIR)/include -c $(APP_DIR)/src/$$f.c -o $(APP_TEST_DIR)/$${f}_ag.o || exit 1; \
+	done
+	@$(HOST_CC) -std=c11 -Wall -Wextra -Werror $(APP_SAN) -g -I$(APP_DIR)/include \
+	  $(APP_TEST_DIR)/cerberus_nv_ag.o $(APP_TEST_DIR)/ota_parser_ag.o $(APP_TEST_DIR)/ota_agent_ag.o \
+	  $(APP_DIR)/test/test_agent_power_loss.c -o $(BUILD)/test_agent_power_loss
+	@$(BUILD)/test_agent_power_loss
+
+verify-quick: test-power-agent
+test: test-power-agent
