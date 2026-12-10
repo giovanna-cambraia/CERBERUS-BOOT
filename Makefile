@@ -264,7 +264,7 @@ cosim-all: bl2-image bridge ## run every scenario against the VHDL RoT
 .PHONY: test-bl1
 test-bl1: bl1 ## BL1 header parser against the shared test vectors
 	@python3 $(BL1_DIR)/tests/run_vectors.py $(BUILD)/bl1_check
-	
+
 # ---- BL1 on the RV32 target -------------------------------------------------
 .PHONY: bl1-rv32 renode-bl1
 bl1-rv32: ## build BL1 (Ada/SPARK) for RV32IMAC with the riscv64-elf GNAT
@@ -360,3 +360,19 @@ update-all: bl2-image bl1-rv32 app-images bridge ## every update scenario (ROT=p
 	  python3 scripts/renode_update.py --scenario $$s --rot $(ROT) --cli $(CLI_BIN) --llvm-bin $(LLVM_BIN) --elf $(BL2_ELF) --renode $(RENODE) --bridge $(BUILD)/ghdl_renode_socket_bridge --port $(BRIDGE_PORT) || fail=1; \
 	done; \
 	if [ $$fail -eq 0 ]; then echo "[ok] every update scenario behaved as expected"; else echo "[FAIL] some update scenarios failed"; exit 1; fi
+
+# ---- C side: power-loss sweeps and wiring into the aggregate targets -------------
+.PHONY: test-power-app
+test-power-app: dirs ## slot-state writer: power-loss sweeps (single and double cuts, torn program per bit)
+	@mkdir -p $(APP_TEST_DIR)
+	@$(HOST_CC) $(APP_WARN) $(APP_SAN) -g -I$(APP_DIR)/include -c $(APP_DIR)/src/cerberus_nv.c -o $(APP_TEST_DIR)/cerberus_nv_pl.o
+	@$(HOST_CC) -std=c11 -Wall -Wextra -Werror $(APP_SAN) -g -I$(APP_DIR)/include $(APP_TEST_DIR)/cerberus_nv_pl.o $(APP_DIR)/test/test_power_loss.c -o $(BUILD)/test_power_loss
+	@$(BUILD)/test_power_loss
+
+# These C-side checks existed but no aggregate target ran them. Prerequisite-only
+# rules add to the existing targets without editing them.
+verify-quick: test-app test-power-app fuzz-app
+test: test-app test-power-app
+
+# fuzz-app loops over $(APP_DIR)/corpus/*.bin and silently does nothing if there are none
+fuzz-app: corpus-app
