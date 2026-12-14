@@ -77,9 +77,30 @@ here exists.
     update-bad-signature, update-failed-selftest. A real application in C stages
     an update, BL2 trial-boots it, the application confirms itself or fails and is
     rolled back, through resets, on the emulated platform.
-- **Gaps:** power loss is injected in unit tests only, not in the emulator. The
-  transport is a memory-mapped mailbox standing in for a UART, with a preloaded
-  stream and no retransmission.
+-  - Power loss on host models of the firmware logic, with a cut at every byte
+    operation (clean, and torn bytes modelled per bit), single and double cuts
+    (a second cut during recovery), in three places:
+    `firmware/bl2_rust/tests/power_loss.rs` (the NV commit at 4096-byte sectors,
+    and a whole update lifecycle through `select_boot`; run by `make test-bl2`),
+    `firmware/app_c/test/test_power_loss.c` (the C slot-state writer; run by
+    `make test-power-app`) and `firmware/app_c/test/test_agent_power_loss.c` (the
+    OTA agent, checking slot content against slot status at every cut; run by
+    `make test-power-agent`).
+  - The flash-controller interface that will carry the same fault model into the
+    emulator is specified in `docs/interfaces/ICD-002_flash_controller.md`
+    (decision: `docs/adr/ADR-007_flash_controller.md`). Its two drivers,
+    `firmware/bl2_rust/src/flash_ctrl.rs` and
+    `firmware/app_c/include/app_flash_ctrl.h`, are tested against software models
+    of the controller, including the real NV commit with a cut at every byte
+    operation: `firmware/bl2_rust/tests/flash_ctrl.rs` (run by `make test-bl2`) and
+    `firmware/app_c/test/test_flash_ctrl.c` (run by `make test-flash-ctrl`).
+  - **Gaps:** power loss is shown on host models only. No emulator scenario cuts the
+    power, and the firmware built for RV32 does not yet use the controller: the
+    peripheral does not exist in the platform, BL2's entry crate and the
+    application's platform layer still write flash directly. The same cut number
+    does not hit the same byte on the host and in an emulator, so results will be
+    compared by property. The transport is a memory-mapped mailbox standing in for a
+    UART, with a preloaded stream and no retransmission.
 
 ## REQ-004: parsers free of memory-safety errors
 
