@@ -391,3 +391,14 @@ test-power-agent: dirs ## OTA agent: power cuts at every byte of an update, slot
 
 verify-quick: test-power-agent
 test: test-power-agent
+
+# ---- C side: ICD-002 flash controller driver ----------------------------------------
+.PHONY: test-flash-ctrl
+test-flash-ctrl: dirs ## ICD-002 driver against a C model of the controller (torn bytes, cut at every byte of an NV commit)
+	@mkdir -p $(APP_TEST_DIR)
+	@$(HOST_CC) $(APP_WARN) $(APP_SAN) -g -I$(APP_DIR)/include -c $(APP_DIR)/src/cerberus_nv.c -o $(APP_TEST_DIR)/cerberus_nv_fc.o
+	@$(HOST_CC) $(APP_WARN) $(APP_SAN) -g -I$(APP_DIR)/include $(APP_TEST_DIR)/cerberus_nv_fc.o $(APP_DIR)/test/test_flash_ctrl.c -o $(BUILD)/test_flash_ctrl
+	@$(BUILD)/test_flash_ctrl
+
+verify-quick: test-flash-ctrl
+test: test-flash-ctrl

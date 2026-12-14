@@ -14,7 +14,7 @@
 #define APP_RX_BASE       0x00040000u  /* update stream in: u32 length, then bytes */
 #define APP_TX_BASE       0x00050000u  /* replies out: u32 length, then bytes */
 #define APP_MAILBOX_SIZE  0x00010000u
-#define APP_REPORT_ADDR   0x20038000u  /* eight words, magic last */
+#define APP_REPORT_ADDR   0x20038000u  /* seven words, magic first */
 #define APP_REPORT_MAGIC  0xA9910001u
 
 /* Flash: the NV region and both slots, memory mapped. */
