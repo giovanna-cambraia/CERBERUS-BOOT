@@ -16,9 +16,14 @@ BL1 is not in the chain yet, so these cover the BL2 stage only.
 | bad-update | forged OTA image | Spoofing | image rejected, previous slot keeps booting |
 | fallback | REQ-003 | Denial of service | three trial boots, then recovery to the old slot |
 
-Not covered yet: power loss during an update (covered at the unit level by
-the NV and boot-selection sweeps in `firmware/bl2_rust/tests`), BL1 verifying
-BL2 (REQ-001), and the GHDL-backed RoT.
+Not covered yet: power loss on the firmware as built for RV32. It is shown on
+host models only: the NV and boot-selection sweeps in `firmware/bl2_rust/tests`,
+and the C slot-state writer and OTA agent sweeps in `firmware/app_c/test`. No
+scenario here cuts the power, because the emulated flash is plain memory. The
+flash controller that would allow it is specified in
+`docs/interfaces/ICD-002_flash_controller.md` (decision:
+`docs/adr/ADR-007_flash_controller.md`). Its drivers exist and are tested on the
+host, but the controller is not yet a peripheral of this platform.
 
 ## Full chain (BL1 -> BL2 -> app)
 
