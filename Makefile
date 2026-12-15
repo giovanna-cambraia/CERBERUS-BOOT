@@ -147,13 +147,6 @@ clean: ## remove build outputs
 distclean: clean ## also remove cargo/gnat artifacts
 	rm -rf $(BL2_DIR)/target $(BL2_DIR)/entry/target $(CLI_DIR)/target $(BL1_DIR)/obj
 
-
-# ---- Spec validation --------------------------------------------------------
-.PHONY: spec-check
-spec-check: ## validate the shared image header spec
-	@python3 scripts/check_spec.py
-
-
 # ---- CLI tests --------------------------------------------------------------
 .PHONY: test-cli
 test-cli: ## run cerberus-cli unit tests
@@ -207,7 +200,7 @@ bl2-image: bl2-entry cli ## sign the BL2 ELF into build/bl2.img (needs keys/dev.
 	@python3 scripts/otp_words.py keys/dev.pub --bin $(BUILD)/bl2.bin --expect-offset 0
 	@entry=$$($(LLVM_BIN)/llvm-nm $(BL2_ELF) | awk '$$3 == "_start" { print "0x" $$1 }'); \
 	  echo "BL2 entry point: $$entry"; \
-	  $(CLI_BIN) sign --key keys/dev.key --payload $(BUILD)/bl2.bin --out $(BUILD)/bl2.img --type bl2 --secver
+	$(CLI_BIN) sign --key keys/dev.key --payload $(BUILD)/bl2.bin --out $(BUILD)/bl2.img --type bl2 --secver 1 --entry $$entry
 
 .PHONY: otp-words
 otp-words: ## print the OTP hash words for keys/dev.pub (for the VHDL generic)

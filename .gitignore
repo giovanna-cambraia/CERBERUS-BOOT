@@ -7,6 +7,13 @@ target/
 *.cf
 obj/
 
+# Python
+__pycache__/
+*.pyc
+
+# Logs and scratch output
+*.log
+
 # Secrets: dev signing keys must never be committed
 keys/*
 !keys/.gitkeep
@@ -15,3 +22,10 @@ keys/*
 .vscode/
 .idea/
 .DS_Store
+Thumbs.db
+*.swp
+*~
+
+# NOT ignored on purpose, they are the evidence the checks compare against:
+#   test/vectors/*.img and manifest.toml   (make vectors-check)
+#   Cargo.lock                              (reproducible builds)

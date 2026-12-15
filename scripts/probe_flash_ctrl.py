@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "probe_flash"
 
 DUMMY_ROT = """\
-if request.isRead:
-    request.value = 0
+if request.IsRead:
+    request.Value = 0
 """
 
 PROBE = r'''
@@ -59,14 +59,14 @@ def get_bus():
     state["bus"] = bus
     return bus
 
-if request.isInit:
+if request.IsInit:
     state = {"bus": None}
     log("init: script loaded")
-elif request.isWrite and request.offset == 0:
+elif request.IsWrite and request.Offset == 0:
     bus = get_bus()
     if bus is None:
         log("no way to reach the bus found")
-    elif request.value == 1:
+    elif request.Value == 1:
         log("--- monitor-triggered experiments")
         attempt("bus type", lambda: bus.GetType().FullName)
         attempt("WriteByte 0x40100000 = 0x5A", lambda: bus.WriteByte(0x40100000, 0x5A))
@@ -98,12 +98,12 @@ elif request.isWrite and request.offset == 0:
             bus.WriteBytes(data, 0x40102000)
             return "%.1f ms for one 4096-byte WriteBytes" % ((time.time() - t0) * 1000.0)
         attempt("one 4096-byte block write", timed_bulk)
-    elif request.value == 2:
+    elif request.Value == 2:
         log("--- CPU-triggered store")
         attempt("WriteByte 0x40100020 = 0x7E (from inside a CPU bus access)",
                 lambda: bus.WriteByte(0x40100020, 0x7E))
-elif request.isRead:
-    request.value = 0
+elif request.IsRead:
+    request.Value = 0
 '''
 
 LINK = """
